@@ -1,0 +1,201 @@
+{
+  "title": "Solace Cloud Overview",
+  "uid": "solace-overview",
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "30s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Connected Clients",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus" },
+          "expr": "solace_client_global_stats_total_clients_connected",
+          "legendFormat": "{{service_name}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Connected Clients by Protocol",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 18, "x": 6, "y": 0 },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "orientation": "horizontal" },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus" },
+          "expr": "solace_client_global_stats_total_clients_connected_service_smf",
+          "legendFormat": "SMF"
+        },
+        {
+          "datasource": { "type": "prometheus" },
+          "expr": "solace_client_global_stats_total_clients_connected_service_mqtt",
+          "legendFormat": "MQTT"
+        },
+        {
+          "datasource": { "type": "prometheus" },
+          "expr": "solace_client_global_stats_total_clients_connected_service_rest",
+          "legendFormat": "REST"
+        },
+        {
+          "datasource": { "type": "prometheus" },
+          "expr": "solace_client_global_stats_total_clients_connected_service_web",
+          "legendFormat": "Web"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Ingress Message Rate (msg/s)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus" },
+          "expr": "solace_client_global_stats_current_ingress_rate_per_second",
+          "legendFormat": "{{service_name}} total"
+        },
+        {
+          "datasource": { "type": "prometheus" },
+          "expr": "solace_client_global_stats_current_ingress_persistent_rate_per_second",
+          "legendFormat": "{{service_name}} persistent"
+        },
+        {
+          "datasource": { "type": "prometheus" },
+          "expr": "solace_client_global_stats_current_ingress_direct_rate_per_second",
+          "legendFormat": "{{service_name}} direct"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Egress Message Rate (msg/s)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus" },
+          "expr": "solace_client_global_stats_current_egress_rate_per_second",
+          "legendFormat": "{{service_name}} total"
+        },
+        {
+          "datasource": { "type": "prometheus" },
+          "expr": "solace_client_global_stats_current_egress_persistent_rate_per_second",
+          "legendFormat": "{{service_name}} persistent"
+        },
+        {
+          "datasource": { "type": "prometheus" },
+          "expr": "solace_client_global_stats_current_egress_direct_rate_per_second",
+          "legendFormat": "{{service_name}} direct"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Queue Spool Usage (MB)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus" },
+          "expr": "solace_queues_queue_info_current_spool_usage_in_mb{queue_name!~\"#.*\"}",
+          "legendFormat": "{{queue_name}} ({{vpn_name}})"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Messages Spooled per Queue",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus" },
+          "expr": "solace_queues_queue_info_num_messages_spooled{queue_name!~\"#.*\"}",
+          "legendFormat": "{{queue_name}} ({{vpn_name}})"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Queue Consumers (bind count)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 20 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus" },
+          "expr": "solace_queues_queue_info_bind_count{queue_name!~\"#.*\"}",
+          "legendFormat": "{{queue_name}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "VPN Spool Utilization %",
+      "type": "gauge",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 20 },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "minVizValue": 0, "maxVizValue": 100 },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 70 },
+              { "color": "red", "value": 90 }
+            ]
+          },
+          "unit": "percent"
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus" },
+          "expr": "solace_derived_metrics_vpn_resource_utilization_spool_utilization_percentage",
+          "legendFormat": "{{vpn_name}}"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Ingress Discards",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 28 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus" },
+          "expr": "rate(solace_client_global_stats_ingress_discards_total_ingress_discards[1m])",
+          "legendFormat": "{{service_name}} ingress discards/s"
+        },
+        {
+          "datasource": { "type": "prometheus" },
+          "expr": "rate(solace_message_spool_stats_discard_spool_over_quota[1m])",
+          "legendFormat": "spool over quota/s"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Queue Ingress / Egress Rate (msg/s)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 28 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus" },
+          "expr": "solace_queues_queue_rates_qendpt_data_rates_current_ingress_rate_per_second{queue_name!~\"#.*\"}",
+          "legendFormat": "{{queue_name}} in"
+        },
+        {
+          "datasource": { "type": "prometheus" },
+          "expr": "solace_queues_queue_rates_qendpt_data_rates_current_egress_rate_per_second{queue_name!~\"#.*\"}",
+          "legendFormat": "{{queue_name}} out"
+        }
+      ]
+    }
+  ]
+}

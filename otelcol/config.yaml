@@ -1,0 +1,61 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+        # Solace Cloud sends OTLP/HTTP — no auth header required by default,
+        # but you can add bearer token validation here if needed:
+        # auth:
+        #   authenticator: bearertokenauth
+        cors:
+          allowed_origins:
+            - "*"
+
+processors:
+  batch:
+    timeout: 10s
+    send_batch_size: 1000
+
+  # Adds a label so you can filter Solace metrics easily in Grafana
+  resource:
+    attributes:
+      - key: source
+        value: solace-cloud
+        action: upsert
+
+  # Drop metrics you don't need to save Prometheus storage
+  filter/drop_debug:
+    metrics:
+      exclude:
+        match_type: regexp
+        metric_names:
+          - ".*debug.*"
+
+exporters:
+  # Exposes metrics on :8889/metrics for Prometheus to scrape
+  prometheus:
+    endpoint: "0.0.0.0:8889"
+    namespace: solace
+    send_timestamps: true
+    metric_expiration: 5m
+    resource_to_telemetry_conversion:
+      enabled: false
+
+  # Useful for local debugging — logs every received metric/trace
+  debug:
+    verbosity: basic
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [batch, resource, filter/drop_debug]
+      exporters: [prometheus, debug]
+
+  telemetry:
+    logs:
+      level: info
+    metrics:
+      address: 0.0.0.0:8888
